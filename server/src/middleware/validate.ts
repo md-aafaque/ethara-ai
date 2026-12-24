@@ -5,7 +5,8 @@ import { ZodObject, ZodError } from 'zod';
 export const validateBody = (schema: ZodObject) => {
   return async (req: Request, res: Response, next: NextFunction) => {
     try {
-      await schema.parseAsync(req.body);
+      // Keep only the fields the schema lists, so nothing else can reach the database
+      req.body = await schema.parseAsync(req.body);
       next();
     } catch (error) {
       if (error instanceof ZodError) {
