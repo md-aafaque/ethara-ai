@@ -4,7 +4,7 @@
 
 # Team Task Manager
 
-A full-stack team task manager: teams with admin and member roles, projects, and a Kanban board with assignees, priorities and due dates.
+A full-stack team task manager: teams with admin and member roles, projects, and a Kanban board with assignees.
 
 ![Project board with To Do, In Progress and Done columns](docs/screenshots/board.png)
 
@@ -78,6 +78,7 @@ npm test
 4. Railway will automatically detect the `package.json` in each directory and deploy.
 
 ## ⚠️ Known Limitations
+- The "Add Task" form only has a title and an assignee. Priorities, due dates and descriptions can only be set through the API, as was done for the screenshots.
 - Real-time updates (WebSockets) are not yet implemented.
 - No email notifications for task assignments.
 - File attachments are not supported in this version.
