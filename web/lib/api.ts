@@ -12,6 +12,15 @@ export async function apiFetch(endpoint: string, options: RequestInit = {}) {
 
   const response = await fetch(`${API_URL}${endpoint}`, { ...options, headers });
 
+  if (response.status === 401 && token) {
+    // The session is no longer valid, so the user has to sign in again
+    localStorage.removeItem('token');
+    if (window.location.pathname !== '/') {
+      window.location.assign('/auth/login');
+      return new Promise(() => {}); // Never settles, so no error shows while the page changes
+    }
+  }
+
   if (!response.ok) {
     const error = await response.json().catch(() => ({ error: 'An unexpected error occurred' }));
     throw new Error(error.error || response.statusText);

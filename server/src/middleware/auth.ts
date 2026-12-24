@@ -18,20 +18,23 @@ export const authenticate = async (req: AuthRequest, res: Response, next: NextFu
   if (!token) {
     return res.status(401).json({ error: 'Authentication token required' });
   }
+
+  let decoded: { id: string };
   try {
-    const decoded = jwt.verify(token, JWT_SECRET) as { id: string; email: string };
-    const user = await prisma.user.findUnique({
-      where: { id: decoded.id },
-      select: { id: true, email: true, name: true },
-    });
-    
-    if (!user) {
-        return res.status(404).json({ error: 'User not found' });
-    }
-    
-    req.user = user;
-    next();
+    decoded = jwt.verify(token, JWT_SECRET) as { id: string };
   } catch (error) {
-    return res.status(403).json({ error: 'Invalid or expired token' });
+    return res.status(401).json({ error: 'Invalid or expired token' });
   }
+
+  // Not inside the try: a database error must not look like an expired session
+  const user = await prisma.user.findUnique({
+    where: { id: decoded.id },
+    select: { id: true, email: true, name: true },
+  });
+  if (!user) {
+    return res.status(401).json({ error: 'User not found' });
+  }
+
+  req.user = user;
+  next();
 };

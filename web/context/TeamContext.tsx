@@ -58,15 +58,12 @@ export function TeamProvider({ children }: { children: React.ReactNode }) {
       } else {
         setActiveTeam(null);
       }
-    } catch (err: any) {
+    } catch (err) {
       console.error('Failed to fetch teams', err);
-      if (err.message === 'Unauthorized' || err.message === 'jwt expired') {
-        logout();
-      }
     } finally {
       setIsLoading(false);
     }
-  }, [activeTeam, logout]);
+  }, [activeTeam]);
 
   useEffect(() => {
     refreshTeams();
