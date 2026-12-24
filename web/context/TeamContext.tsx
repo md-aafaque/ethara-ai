@@ -72,11 +72,11 @@ export function TeamProvider({ children }: { children: React.ReactNode }) {
     refreshTeams();
   }, []);
 
+  // Don't clear the saved team when activeTeam is null: that is also the case while the
+  // teams are still loading, and refreshTeams needs it then. logout clears it.
   useEffect(() => {
     if (activeTeam) {
       localStorage.setItem('activeTeamId', activeTeam.id);
-    } else {
-      localStorage.removeItem('activeTeamId');
     }
   }, [activeTeam]);
 
