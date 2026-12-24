@@ -1,6 +1,6 @@
 > Take-home assignment for Ethara AI (May 2026). Time-boxed; known limitations below.
 >
-> **Not currently deployed.** The screenshots are from a local run; to try it yourself, see [Running Locally](#-running-locally). The access checks, the tests and two interface bugs were fixed after the assignment, in December 2026.
+> **Not currently deployed.** The screenshots are from a local run; to try it yourself, see [Running Locally](#-running-locally). The access checks, the tests and some interface bugs were fixed after the assignment, in December 2026.
 
 # Team Task Manager
 
