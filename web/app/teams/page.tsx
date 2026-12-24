@@ -22,7 +22,8 @@ interface TeamDetails {
 }
 
 export default function TeamsPage() {
-  const { teams, activeTeam, setActiveTeam, refreshTeams, isLoading: teamsLoading } = useTeam();
+  const { teams, activeTeam, role, setActiveTeam, refreshTeams, isLoading: teamsLoading } = useTeam();
+  const isAdmin = role === 'ADMIN';
   const [teamDetails, setTeamDetails] = useState<TeamDetails | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [isAddingMember, setIsAddingMember] = useState(false);
@@ -191,15 +192,17 @@ export default function TeamsPage() {
               <h2 className="text-xl font-bold text-slate-900">{activeTeam.name} Members</h2>
               <p className="text-slate-500 text-sm">Manage who has access to this team.</p>
             </div>
-            <button 
-              onClick={() => setIsAddingMember(true)}
-              className="flex items-center rounded-lg bg-slate-900 px-4 py-2 text-sm font-bold text-white shadow-sm transition-colors hover:bg-slate-800"
-            >
-              <Plus className="mr-2 h-4 w-4" /> Add Member
-            </button>
+            {isAdmin && (
+              <button 
+                onClick={() => setIsAddingMember(true)}
+                className="flex items-center rounded-lg bg-slate-900 px-4 py-2 text-sm font-bold text-white shadow-sm transition-colors hover:bg-slate-800"
+              >
+                <Plus className="mr-2 h-4 w-4" /> Add Member
+              </button>
+            )}
           </div>
 
-          {isAddingMember && (
+          {isAdmin && isAddingMember && (
             <div className="rounded-xl border bg-blue-50 p-6">
               <h3 className="text-sm font-bold text-blue-900 mb-4">Add New Member</h3>
               <form onSubmit={handleAddMember} className="flex gap-4">
@@ -239,7 +242,7 @@ export default function TeamsPage() {
                     <th className="px-6 py-3">Member</th>
                     <th className="px-6 py-3">Email</th>
                     <th className="px-6 py-3">Role</th>
-                    <th className="px-6 py-3 text-right">Actions</th>
+                    {isAdmin && <th className="px-6 py-3 text-right">Actions</th>}
                   </tr>
                 </thead>
                 <tbody className="divide-y text-slate-700">
@@ -266,14 +269,16 @@ export default function TeamsPage() {
                           </span>
                         </div>
                       </td>
-                      <td className="px-6 py-4 text-right">
-                        <button 
-                          onClick={() => handleRemoveMember(member.user.id)}
-                          className="text-slate-400 hover:text-red-600 transition-colors"
-                        >
-                          <Trash2 className="h-4 w-4" />
-                        </button>
-                      </td>
+                      {isAdmin && (
+                        <td className="px-6 py-4 text-right">
+                          <button 
+                            onClick={() => handleRemoveMember(member.user.id)}
+                            className="text-slate-400 hover:text-red-600 transition-colors"
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </button>
+                        </td>
+                      )}
                     </tr>
                   ))}
                   {isLoading && (

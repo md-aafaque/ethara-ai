@@ -6,10 +6,8 @@ import { useState, useEffect } from 'react';
 import { apiFetch } from '@/lib/api';
 
 export function TopBar() {
-  const { teams, activeTeam, setActiveTeam, isLoading } = useTeam();
+  const { teams, activeTeam, role, setActiveTeam, isLoading } = useTeam();
   const [user, setUser] = useState<{name: string} | null>(null);
-  // Read from the list, because a team that was just created is active before its role is known
-  const role = teams.find((t) => t.id === activeTeam?.id)?.role;
 
   useEffect(() => {
     async function fetchUser() {

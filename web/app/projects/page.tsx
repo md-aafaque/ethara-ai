@@ -13,7 +13,8 @@ interface Project {
 }
 
 export default function ProjectsPage() {
-  const { activeTeam, isLoading: teamsLoading } = useTeam();
+  const { activeTeam, role, isLoading: teamsLoading } = useTeam();
+  const isAdmin = role === 'ADMIN';
   const [projects, setProjects] = useState<Project[]>([]);
   const [isLoading, setIsLoading] = useState(false);
 
@@ -81,12 +82,14 @@ export default function ProjectsPage() {
           <p className="text-slate-500">Manage {activeTeam.name}'s work buckets.</p>
         </div>
 
-        <button
-          onClick={() => setIsCreating(true)}
-          className="flex items-center rounded-lg bg-blue-600 px-4 py-2 text-sm font-bold text-white shadow-sm transition-colors hover:bg-blue-700"
-        >
-          <Plus className="mr-2 h-4 w-4" /> New Project
-        </button>
+        {isAdmin && (
+          <button
+            onClick={() => setIsCreating(true)}
+            className="flex items-center rounded-lg bg-blue-600 px-4 py-2 text-sm font-bold text-white shadow-sm transition-colors hover:bg-blue-700"
+          >
+            <Plus className="mr-2 h-4 w-4" /> New Project
+          </button>
+        )}
       </div>
 
       {isCreating && (
@@ -149,7 +152,13 @@ export default function ProjectsPage() {
             </Link>
           ))}
 
-          {projects.length === 0 && (
+          {projects.length === 0 && !isAdmin && (
+            <p className="col-span-full rounded-xl border-2 border-dashed border-slate-200 p-12 text-center text-slate-500">
+              No projects yet. An admin of this team can create one.
+            </p>
+          )}
+
+          {projects.length === 0 && isAdmin && (
             <div
               onClick={() => setIsCreating(true)}
               className="col-span-full flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-200 p-12 text-center text-slate-500 cursor-pointer hover:border-slate-300 transition-colors"

@@ -12,6 +12,7 @@ interface Team {
 interface TeamContextType {
   teams: Team[];
   activeTeam: Team | null;
+  role: Team['role'] | undefined; // The signed-in user's role in the active team
   setActiveTeam: (team: Team) => void;
   refreshTeams: () => Promise<void>;
   isLoading: boolean;
@@ -77,8 +78,11 @@ export function TeamProvider({ children }: { children: React.ReactNode }) {
     }
   }, [activeTeam]);
 
+  // Read from the list, because a team that was just created is active before its role is known
+  const role = teams.find((t) => t.id === activeTeam?.id)?.role;
+
   return (
-    <TeamContext.Provider value={{ teams, activeTeam, setActiveTeam, refreshTeams, isLoading, logout }}>
+    <TeamContext.Provider value={{ teams, activeTeam, role, setActiveTeam, refreshTeams, isLoading, logout }}>
       {children}
     </TeamContext.Provider>
   );

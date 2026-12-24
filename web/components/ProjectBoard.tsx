@@ -26,7 +26,8 @@ const columns = [
 ];
 
 export function ProjectBoard({ projectId }: { projectId: string }) {
-  const { activeTeam } = useTeam();
+  const { activeTeam, role } = useTeam();
+  const isAdmin = role === 'ADMIN';
   const [tasks, setTasks] = useState<Task[]>([]);
   const [members, setMembers] = useState<{ id: string, name: string }[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -34,6 +35,11 @@ export function ProjectBoard({ projectId }: { projectId: string }) {
   const [newTaskTitle, setNewTaskTitle] = useState('');
   const [assigneeId, setAssigneeId] = useState('');
   const [creating, setCreating] = useState(false);
+  const [userId, setUserId] = useState<string | null>(null);
+
+  useEffect(() => {
+    apiFetch('/auth/me').then((user) => setUserId(user.id)).catch(console.error);
+  }, []);
 
   const fetchTasks = async () => {
     if (!activeTeam) return;
@@ -104,14 +110,16 @@ export function ProjectBoard({ projectId }: { projectId: string }) {
 
   return (
     <div className="space-y-6 h-full">
-      <div className="flex justify-end">
-        <button 
-          onClick={() => setIsCreating(true)}
-          className="flex items-center rounded-lg bg-blue-600 px-4 py-2 text-sm font-bold text-white shadow-sm transition-colors hover:bg-blue-700"
-        >
-          <Plus className="mr-2 h-4 w-4" /> Add Task
-        </button>
-      </div>
+      {isAdmin && (
+        <div className="flex justify-end">
+          <button 
+            onClick={() => setIsCreating(true)}
+            className="flex items-center rounded-lg bg-blue-600 px-4 py-2 text-sm font-bold text-white shadow-sm transition-colors hover:bg-blue-700"
+          >
+            <Plus className="mr-2 h-4 w-4" /> Add Task
+          </button>
+        </div>
+      )}
 
       {isCreating && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/20 p-4">
@@ -193,20 +201,22 @@ export function ProjectBoard({ projectId }: { projectId: string }) {
                       )}
                     </div>
 
-                    {/* Status Switcher (Action) */}
-                    <div className="mt-4 flex space-x-2 border-t pt-3">
-                      {columns
-                        .filter((c) => c.id !== task.status)
-                        .map((c) => (
-                          <button
-                            key={c.id}
-                            onClick={() => updateTaskStatus(task.id, c.id)}
-                            className="rounded px-2 py-1 text-[10px] font-bold text-slate-400 transition-colors hover:bg-slate-50 hover:text-blue-600"
-                          >
-                            Move to {c.title}
-                          </button>
-                        ))}
-                    </div>
+                    {/* Status Switcher (Action): members can only move their own tasks */}
+                    {(isAdmin || task.assignee?.id === userId) && (
+                      <div className="mt-4 flex space-x-2 border-t pt-3">
+                        {columns
+                          .filter((c) => c.id !== task.status)
+                          .map((c) => (
+                            <button
+                              key={c.id}
+                              onClick={() => updateTaskStatus(task.id, c.id)}
+                              className="rounded px-2 py-1 text-[10px] font-bold text-slate-400 transition-colors hover:bg-slate-50 hover:text-blue-600"
+                            >
+                              Move to {c.title}
+                            </button>
+                          ))}
+                      </div>
+                    )}
                   </div>
                 ))}
             </div>
