@@ -1,8 +1,16 @@
 > Take-home assignment for Ethara AI (May 2026). Time-boxed; known limitations below.
+>
+> **Not currently deployed.** The screenshots are from a local run; to try it yourself, see [Running Locally](#-running-locally). The access checks and tests were fixed after the assignment, in December 2026.
 
 # Team Task Manager
 
 A full-stack team task manager: teams with admin and member roles, projects, and a Kanban board with assignees, priorities and due dates.
+
+![Project board with To Do, In Progress and Done columns](docs/screenshots/board.png)
+
+| Dashboard | Team members |
+|---|---|
+| ![Dashboard with task counts and the signed-in user's tasks](docs/screenshots/dashboard.png) | ![Team page with members and their roles](docs/screenshots/team.png) |
 
 ## 🚀 Features
 
@@ -52,6 +60,13 @@ npm install
 npm run dev
 ```
 Visit `http://localhost:3000` to see the app.
+
+### 4. Run the Tests
+The tests call the API against the database in `server/.env` and remove only what they create.
+```bash
+cd server
+npm test
+```
 
 ## 🚢 Deployment (Railway)
 
