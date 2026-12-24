@@ -1,6 +1,8 @@
-# Ethara AI - Team Task Manager
+> Take-home assignment for Ethara AI (May 2026). Time-boxed; known limitations below.
 
-Ethara AI is a robust full-stack Team Task Manager designed to streamline collaboration, project management, and task tracking. It features a sophisticated team-level Role-Based Access Control (RBAC) system, ensuring secure data isolation and clear accountability.
+# Team Task Manager
+
+A full-stack team task manager: teams with admin and member roles, projects, and a Kanban board with assignees, priorities and due dates.
 
 ## 🚀 Features
 
