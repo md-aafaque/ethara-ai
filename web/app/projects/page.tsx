@@ -9,7 +9,7 @@ import { Plus, Briefcase, ChevronRight, Loader2 } from 'lucide-react';
 interface Project {
   id: string;
   name: string;
-  tasks: number;
+  _count?: { tasks: number }; // Missing on a project that was just created
 }
 
 export default function ProjectsPage() {
@@ -139,7 +139,7 @@ export default function ProjectsPage() {
                 </h3>
 
                 <p className="mt-1 text-sm text-slate-500">
-                  {project.tasks} Tasks
+                  {project._count?.tasks ?? 0} {project._count?.tasks === 1 ? 'Task' : 'Tasks'}
                 </p>
               </div>
 
