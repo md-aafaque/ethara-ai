@@ -3,11 +3,11 @@ import { z } from 'zod';
 import { Role } from '@prisma/client';
 
 export const createTeamSchema = z.object({
-  name: z.string().min(2),
+  name: z.string().min(2, 'Team name must have at least 2 characters'),
 });
 
 export const addMemberSchema = z.object({
-  email: z.string().email(),
+  email: z.string().email('Enter a valid email address'),
   role: z.nativeEnum(Role).default(Role.MEMBER),
 });
 

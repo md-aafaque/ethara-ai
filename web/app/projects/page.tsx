@@ -20,6 +20,7 @@ export default function ProjectsPage() {
 
   const [isCreating, setIsCreating] = useState(false);
   const [projectName, setProjectName] = useState("");
+  const [error, setError] = useState("");
   
   useEffect(() => {
     if (activeTeam) {
@@ -41,7 +42,7 @@ export default function ProjectsPage() {
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!activeTeam) return;
-    setIsCreating(true);
+    setError("");
     try {
       const newProject = await apiFetch('/projects', {
         method: 'POST',
@@ -50,10 +51,8 @@ export default function ProjectsPage() {
       setProjectName('');
       setIsCreating(false);
       setProjects((prev) => [newProject, ...prev]);
-    } catch (err) {
-      console.error(err);
-    } finally {
-      setIsCreating(false);
+    } catch (err: any) {
+      setError(err.message);
     }
   };
 
@@ -104,8 +103,9 @@ export default function ProjectsPage() {
                 value={projectName}
                 onChange={(e) => setProjectName(e.target.value)}
               />
+              {error && <p className="text-xs text-red-600">{error}</p>}
               <div className="flex gap-2 justify-end">
-                <button type="button" onClick={() => setIsCreating(false)} className="text-sm font-bold text-slate-500 px-4 py-2">Cancel</button>
+                <button type="button" onClick={() => { setIsCreating(false); setError(""); }} className="text-sm font-bold text-slate-500 px-4 py-2">Cancel</button>
                 <button type="submit" disabled={!isCreating} className="bg-blue-600 text-white text-sm font-bold px-4 py-2 rounded-lg hover:bg-blue-700 disabled:opacity-50">
                   {!isCreating ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Create'}
                 </button>

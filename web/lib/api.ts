@@ -23,7 +23,9 @@ export async function apiFetch(endpoint: string, options: RequestInit = {}) {
 
   if (!response.ok) {
     const error = await response.json().catch(() => ({ error: 'An unexpected error occurred' }));
-    throw new Error(error.error || response.statusText);
+    // For invalid input, details says what is wrong with each field
+    const details = error.details?.map((d: { message: string }) => d.message).join('. ');
+    throw new Error(details || error.error || response.statusText);
   }
 
   if (response.status === 204) return null;

@@ -5,13 +5,13 @@ import { z } from 'zod';
 
 const JWT_SECRET = process.env.JWT_SECRET || 'super-secret-key-change-me-in-production';
 export const signupSchema = z.object({
-  email: z.string().email(),
-  password: z.string().min(6),
-  name: z.string().min(2),
+  email: z.string().email('Enter a valid email address'),
+  password: z.string().min(6, 'Password must have at least 6 characters'),
+  name: z.string().min(2, 'Name must have at least 2 characters'),
 });
 
 export const loginSchema = z.object({
-  email: z.string().email(),
+  email: z.string().email('Enter a valid email address'),
   password: z.string(),
 });
 

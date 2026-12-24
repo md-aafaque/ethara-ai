@@ -25,4 +25,14 @@ describe('Sign-up and Sessions', () => {
     await prisma.user.delete({ where: { id: leaver.id } });
     expect(await statusOfMe(leaver.token)).toBe(401);
   });
+
+  it('should say what is wrong with each field of an invalid sign-up', async () => {
+    const res = await api.post('/api/auth/signup').send({ name: 'A', email: 'a@example', password: 'abc' });
+    expect(res.status).toBe(400);
+    expect(res.body.details).toEqual([
+      { path: 'email', message: 'Enter a valid email address' },
+      { path: 'password', message: 'Password must have at least 6 characters' },
+      { path: 'name', message: 'Name must have at least 2 characters' },
+    ]);
+  });
 });
