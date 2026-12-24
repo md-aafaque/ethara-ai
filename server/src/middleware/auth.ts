@@ -9,6 +9,7 @@ export interface AuthRequest extends Request {
     email: string;
     name: string;
   };
+  teamId?: string; // Set by authorizeTeamRole: the team whose membership was checked
 }
 
 export const authenticate = async (req: AuthRequest, res: Response, next: NextFunction) => {

@@ -51,7 +51,7 @@ export class DashboardService {
       prisma.task.findMany({
         where: {
           assigneeId: userId,
-          ...(teamId ? { project: { teamId } } : {}),
+          project: { teamId: { in: effectiveTeamIds } },
         },
         include: {
           project: { select: { name: true, teamId: true } },

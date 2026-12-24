@@ -19,9 +19,9 @@ export class ProjectService {
     });
   }
 
-  static async getProjectById(id: string) {
-    return prisma.project.findUnique({
-      where: { id },
+  static async getProjectById(id: string, teamId: string) {
+    return prisma.project.findFirst({
+      where: { id, teamId },
       include: {
         tasks: true,
         team: true,

@@ -31,6 +31,9 @@ export const authorizeTeamRole = (allowedRoles: Role[]) => {
         return res.status(403).json({ error: 'Insufficient permissions within the team' });
       }
 
+      // Handlers use this ID instead of reading teamId from the request again,
+      // because the body and the query string can name different teams
+      req.teamId = membership.teamId;
       next();
     } catch (error) {
       console.error('RBAC Middleware Error:', error);

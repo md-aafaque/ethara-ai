@@ -24,10 +24,10 @@ export const updateTaskSchema = z.object({
 });
 
 export class TaskService {
-  static async getTasks(filters: { teamId?: string; projectId?: string; status?: TaskStatus; assigneeId?: string }) {
+  static async getTasks(filters: { teamId: string; projectId?: string; status?: TaskStatus; assigneeId?: string }) {
     return prisma.task.findMany({
       where: {
-        project: filters.teamId ? { teamId: filters.teamId } : undefined,
+        project: { teamId: filters.teamId },
         projectId: filters.projectId,
         status: filters.status,
         assigneeId: filters.assigneeId,
@@ -50,19 +50,16 @@ export class TaskService {
       throw new Error('Due date cannot be in the past');
     }
 
-    // Basic validation: ensure assignee is in the team
+    // The user's role was checked in data.teamId, so the project must belong to that team
+    const project = await prisma.project.findFirst({
+      where: { id: data.projectId, teamId: data.teamId },
+    });
+    if (!project) {
+      throw new Error('Project not found in this team');
+    }
+
     if (data.assigneeId) {
-      const isMember = await prisma.teamMember.findUnique({
-        where: {
-          userId_teamId: {
-            userId: data.assigneeId,
-            teamId: data.teamId,
-          },
-        },
-      });
-      if (!isMember) {
-        throw new Error('Assignee must be a member of the team');
-      }
+      await TaskService.requireTeamMember(data.assigneeId, data.teamId);
     }
 
     const { teamId, ...taskData } = data;
@@ -110,6 +107,10 @@ export class TaskService {
       }
     }
 
+    if (data.assigneeId) {
+      await TaskService.requireTeamMember(data.assigneeId, task.project.teamId);
+    }
+
     return prisma.task.update({
       where: { id },
       data: {
@@ -119,9 +120,21 @@ export class TaskService {
     });
   }
 
-  static async deleteTask(id: string) {
-    return prisma.task.delete({
-      where: { id },
+  static async deleteTask(id: string, teamId: string) {
+    const { count } = await prisma.task.deleteMany({
+      where: { id, project: { teamId } },
     });
+    if (count === 0) {
+      throw new Error('Task not found');
+    }
+  }
+
+  private static async requireTeamMember(userId: string, teamId: string) {
+    const membership = await prisma.teamMember.findUnique({
+      where: { userId_teamId: { userId, teamId } },
+    });
+    if (!membership) {
+      throw new Error('Assignee must be a member of the team');
+    }
   }
 }

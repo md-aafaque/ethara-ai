@@ -8,7 +8,7 @@ export class TaskController {
   static async getTasks(req: AuthRequest, res: Response) {
     try {
       const tasks = await TaskService.getTasks({
-        teamId: req.query.teamId as string,
+        teamId: req.teamId!,
         projectId: req.query.projectId as string,
         status: req.query.status as TaskStatus,
         assigneeId: req.query.assigneeId as string,
@@ -34,7 +34,8 @@ export class TaskController {
       const task = await TaskService.updateTask(req.params.id, req.user!.id, req.body);
       res.json(task);
     } catch (error: any) {
-      const status = error.message.includes('authorized') ? 403 : 400;
+      const isForbidden = error.message.includes('authorized') || error.message.startsWith('Members can only');
+      const status = isForbidden ? 403 : 400;
       res.status(status).json({ error: error.message });
     }
   }
@@ -42,10 +43,11 @@ export class TaskController {
   static async deleteTask(req: AuthRequest, res: Response) {
     try {
       // @ts-ignore
-      await TaskService.deleteTask(req.params.id);
+      await TaskService.deleteTask(req.params.id, req.teamId!);
       res.status(204).send();
     } catch (error: any) {
-      res.status(400).json({ error: error.message });
+      const status = error.message === 'Task not found' ? 404 : 400;
+      res.status(status).json({ error: error.message });
     }
   }
 }

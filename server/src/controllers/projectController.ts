@@ -6,7 +6,7 @@ import { ProjectService } from '../services/projectService.js';
 export class ProjectController {
   static async getProjects(req: AuthRequest, res: Response) {
     try {
-      const projects = await ProjectService.getProjects(req.query.teamId as string);
+      const projects = await ProjectService.getProjects(req.teamId!);
       res.json(projects);
     } catch (error: any) {
       res.status(500).json({ error: error.message });
@@ -17,7 +17,7 @@ export class ProjectController {
     try {
       const { id } = req.params;
       // @ts-ignore
-      const project = await ProjectService.getProjectById(id);
+      const project = await ProjectService.getProjectById(id, req.teamId!);
 
       if (!project) {
         return res.status(404).json({ error: "Project not found" });
