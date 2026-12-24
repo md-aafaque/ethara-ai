@@ -1,38 +1,26 @@
 // server/tests/rbac.test.ts
-import request from 'supertest';
-import app from '../src/app.js';
-import { prisma } from '../src/lib/prisma.js';
-import jwt from 'jsonwebtoken';
-
-const JWT_SECRET = process.env.JWT_SECRET || 'super-secret-key-change-me-in-production';
+import { addMember, api, as, cleanUp, createTeam, signUp, TestUser } from './helpers.js';
 
 describe('RBAC Enforcement', () => {
-  let adminToken: string;
-  let memberToken: string;
+  let admin: TestUser;
+  let member: TestUser;
   let teamId: string;
 
   beforeAll(async () => {
-    // Setup test data: Create users, team, and memberships
-    // This is a skeleton; in a real test you'd use a test DB or mock prisma
+    [admin, member] = await Promise.all([signUp('Admin'), signUp('Member')]);
+    teamId = await createTeam(admin, 'Team');
+    await addMember(admin, teamId, member);
   });
 
-  afterAll(async () => {
-    await prisma.$disconnect();
-  });
+  afterAll(cleanUp);
 
   it('should prevent a MEMBER from creating a project', async () => {
-    // const res = await request(app)
-    //   .post('/api/projects')
-    //   .set('Authorization', `Bearer ${memberToken}`)
-    //   .send({ name: 'Member Project', teamId });
-    // expect(res.status).toBe(403);
+    const res = await api.post('/api/projects').set(as(member)).send({ name: 'Member Project', teamId });
+    expect(res.status).toBe(403);
   });
 
   it('should allow an ADMIN to create a project', async () => {
-    // const res = await request(app)
-    //   .post('/api/projects')
-    //   .set('Authorization', `Bearer ${adminToken}`)
-    //   .send({ name: 'Admin Project', teamId });
-    // expect(res.status).toBe(201);
+    const res = await api.post('/api/projects').set(as(admin)).send({ name: 'Admin Project', teamId });
+    expect(res.status).toBe(201);
   });
 });
