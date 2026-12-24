@@ -8,6 +8,8 @@ import { apiFetch } from '@/lib/api';
 export function TopBar() {
   const { teams, activeTeam, setActiveTeam, isLoading } = useTeam();
   const [user, setUser] = useState<{name: string} | null>(null);
+  // Read from the list, because a team that was just created is active before its role is known
+  const role = teams.find((t) => t.id === activeTeam?.id)?.role;
 
   useEffect(() => {
     async function fetchUser() {
@@ -56,7 +58,7 @@ export function TopBar() {
       <div className="flex items-center space-x-3">
         <div className="text-right">
           <p className="text-sm font-semibold text-slate-900">{user?.name || 'Loading...'}</p>
-          <p className="text-xs text-slate-500">Admin</p>
+          {role && <p className="text-xs text-slate-500">{role === 'ADMIN' ? 'Admin' : 'Member'}</p>}
         </div>
         <div className="flex h-10 w-10 items-center justify-center rounded-full bg-slate-100 text-slate-600">
           <User className="h-6 w-6" />

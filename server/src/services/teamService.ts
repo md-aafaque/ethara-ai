@@ -27,18 +27,25 @@ export class TeamService {
   }
 
   static async getUserTeams(userId: string) {
-    return prisma.team.findMany({
+    const teams = await prisma.team.findMany({
       where: {
         members: {
           some: { userId },
         },
       },
       include: {
+        members: {
+          where: { userId },
+          select: { role: true },
+        },
         _count: {
           select: { members: true, projects: true },
         },
       },
     });
+
+    // members holds only the user's own membership, and there is exactly one per team
+    return teams.map(({ members, ...team }) => ({ ...team, role: members[0].role }));
   }
 
   static async getTeamDetails(teamId: string) {

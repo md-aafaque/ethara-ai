@@ -23,4 +23,15 @@ describe('RBAC Enforcement', () => {
     const res = await api.post('/api/projects').set(as(admin)).send({ name: 'Admin Project', teamId });
     expect(res.status).toBe(201);
   });
+
+  it('should tell users their own role in each of their teams', async () => {
+    const ownTeamId = await createTeam(member, 'Own team');
+    const roles = async (user: TestUser) => {
+      const res = await api.get('/api/teams').set(as(user));
+      return Object.fromEntries(res.body.map((team: { id: string; role: string }) => [team.id, team.role]));
+    };
+
+    expect(await roles(admin)).toEqual({ [teamId]: 'ADMIN' });
+    expect(await roles(member)).toEqual({ [teamId]: 'MEMBER', [ownTeamId]: 'ADMIN' });
+  });
 });

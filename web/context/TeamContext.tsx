@@ -6,6 +6,7 @@ import { apiFetch } from '@/lib/api';
 interface Team {
   id: string;
   name: string;
+  role: 'ADMIN' | 'MEMBER'; // The signed-in user's role in this team
 }
 
 interface TeamContextType {
