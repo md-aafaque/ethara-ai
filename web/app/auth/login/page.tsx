@@ -3,11 +3,13 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { apiFetch } from '@/lib/api';
+import { useTeam } from '@/context/TeamContext';
 import Link from 'next/link';
 import { LogIn, Loader2 } from 'lucide-react';
 
 export default function LoginPage() {
   const router = useRouter();
+  const { refreshTeams } = useTeam();
   const [formData, setFormData] = useState({ email: '', password: '' });
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -23,6 +25,8 @@ export default function LoginPage() {
         body: JSON.stringify(formData),
       });
       localStorage.setItem('token', token);
+      // Teams are otherwise only loaded when the app opens, which was before signing in
+      await refreshTeams();
       router.push('/dashboard');
     } catch (err: any) {
       setError(err.message);
