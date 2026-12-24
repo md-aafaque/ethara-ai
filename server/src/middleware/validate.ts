@@ -12,8 +12,7 @@ export const validateBody = (schema: ZodObject) => {
       if (error instanceof ZodError) {
         return res.status(400).json({
           error: 'Validation failed',
-          // @ts-ignore
-          details: error.errors.map((e) => ({
+          details: error.issues.map((e) => ({
             path: e.path.join('.'),
             message: e.message,
           })),
